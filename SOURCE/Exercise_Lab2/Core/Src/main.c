@@ -57,6 +57,35 @@ static void MX_TIM2_Init(void);
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
 
+uint8_t segTable[10] = {
+		// gfedcba
+	    0b1000000, // 0
+	    0b1111001, // 1
+	    0b0100100, // 2
+	    0b0110000, // 3
+	    0b0011001, // 4
+	    0b0010010, // 5
+	    0b0000010, // 6
+	    0b1111000, // 7
+	    0b0000000, // 8
+	    0b0010000  // 9
+};
+
+
+
+void display7SEG(int num){
+    uint8_t code = segTable[num];
+    HAL_GPIO_WritePin(GPIOB, GPIO_PIN_0, (code & 0x01) ? GPIO_PIN_SET : GPIO_PIN_RESET);
+    HAL_GPIO_WritePin(GPIOB, GPIO_PIN_1, (code & 0x02) ? GPIO_PIN_SET : GPIO_PIN_RESET);
+    HAL_GPIO_WritePin(GPIOB, GPIO_PIN_2, (code & 0x04) ? GPIO_PIN_SET : GPIO_PIN_RESET);
+    HAL_GPIO_WritePin(GPIOB, GPIO_PIN_3, (code & 0x08) ? GPIO_PIN_SET : GPIO_PIN_RESET);
+    HAL_GPIO_WritePin(GPIOB, GPIO_PIN_4, (code & 0x10) ? GPIO_PIN_SET : GPIO_PIN_RESET);
+    HAL_GPIO_WritePin(GPIOB, GPIO_PIN_5, (code & 0x20) ? GPIO_PIN_SET : GPIO_PIN_RESET);
+    HAL_GPIO_WritePin(GPIOB, GPIO_PIN_6, (code & 0x40) ? GPIO_PIN_SET : GPIO_PIN_RESET);
+}
+
+
+
 /* USER CODE END 0 */
 
 /**
@@ -159,7 +188,7 @@ static void MX_TIM2_Init(void)
   htim2.Instance = TIM2;
   htim2.Init.Prescaler = 7999;
   htim2.Init.CounterMode = TIM_COUNTERMODE_UP;
-  htim2.Init.Period = 65535;
+  htim2.Init.Period = 9;
   htim2.Init.ClockDivision = TIM_CLOCKDIVISION_DIV1;
   htim2.Init.AutoReloadPreload = TIM_AUTORELOAD_PRELOAD_DISABLE;
   if (HAL_TIM_Base_Init(&htim2) != HAL_OK)
@@ -178,7 +207,7 @@ static void MX_TIM2_Init(void)
     Error_Handler();
   }
   /* USER CODE BEGIN TIM2_Init 2 */
-
+  HAL_TIM_Base_Start_IT(&htim2);
   /* USER CODE END TIM2_Init 2 */
 
 }
@@ -237,6 +266,41 @@ static void MX_GPIO_Init(void)
 }
 
 /* USER CODE BEGIN 4 */
+static int led_index = 0;
+static int counter_7seg = 0;
+static int dot_state = 0;
+static int dot_counter = 0;
+void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
+{
+    if(htim->Instance == TIM2){
+        counter_7seg++;
+        dot_counter++;
+        if(counter_7seg >= 50){
+            counter_7seg = 0;
+            led_index = (led_index + 1) % 4;
+        }
+        HAL_GPIO_WritePin(GPIOA, GPIO_PIN_6, GPIO_PIN_SET);
+        HAL_GPIO_WritePin(GPIOA, GPIO_PIN_7, GPIO_PIN_SET);
+        HAL_GPIO_WritePin(GPIOA, GPIO_PIN_8, GPIO_PIN_SET);
+        HAL_GPIO_WritePin(GPIOA, GPIO_PIN_9, GPIO_PIN_SET);
+        if(dot_counter >= 100){
+            dot_counter = 0;
+            dot_state = !dot_state;
+            HAL_GPIO_WritePin(GPIOA, GPIO_PIN_4, dot_state ? GPIO_PIN_SET : GPIO_PIN_RESET);
+        }
+        HAL_GPIO_WritePin(GPIOA, GPIO_PIN_6, (led_index == 0) ? GPIO_PIN_RESET : GPIO_PIN_SET);
+        HAL_GPIO_WritePin(GPIOA, GPIO_PIN_7, (led_index == 1) ? GPIO_PIN_RESET : GPIO_PIN_SET);
+        HAL_GPIO_WritePin(GPIOA, GPIO_PIN_8, (led_index == 2) ? GPIO_PIN_RESET : GPIO_PIN_SET);
+        HAL_GPIO_WritePin(GPIOA, GPIO_PIN_9, (led_index == 3) ? GPIO_PIN_RESET : GPIO_PIN_SET);
+        switch(led_index){
+            case 0: display7SEG(1); break;
+            case 1: display7SEG(2); break;
+            case 2: display7SEG(3); break;
+            case 3: display7SEG(0); break;
+        }
+    }
+}
+
 
 /* USER CODE END 4 */
 
