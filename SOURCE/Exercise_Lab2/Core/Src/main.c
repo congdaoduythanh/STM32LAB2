@@ -86,7 +86,11 @@ const int MAX_LED = 4;
 int index_led = 0;
 int led_buffer[4] = {1, 2, 3, 0};
 
-int hour = 23, minute = 59, second = 55;
+int hour = 15, minute = 8, second = 50;
+
+const int MAX_LED_MATRIX = 8;
+int index_led_matrix = 0;
+uint8_t matrix_buffer[8] = {0x00, 0x18, 0x24, 0x24, 0x3C, 0x24, 0x24, 0x00};
 
 int timer0_counter = 0;
 int timer0_flag = 0;
@@ -94,6 +98,8 @@ int timer1_counter = 0;
 int timer1_flag = 0;
 int timer2_counter = 0;
 int timer2_flag = 0;
+int timer3_counter = 0;
+int timer3_flag = 0;
 int TIMER_CYCLE = 10;
 
 void setTimer0(int duration){
@@ -111,6 +117,11 @@ void setTimer2(int duration){
     timer2_flag = 0;
 }
 
+void setTimer3(int duration){
+    timer3_counter = duration / TIMER_CYCLE;
+    timer3_flag = 0;
+}
+
 void timer_run(){
     if(timer0_counter > 0){
         timer0_counter--;
@@ -123,6 +134,10 @@ void timer_run(){
     if(timer2_counter > 0){
         timer2_counter--;
         if(timer2_counter == 0) timer2_flag = 1;
+    }
+    if(timer3_counter > 0){
+        timer3_counter--;
+        if(timer3_counter == 0) timer3_flag = 1;
     }
 }
 
@@ -157,6 +172,47 @@ void update7SEG(int index){
         break;
     default:
         break;
+    }
+}
+
+void updatedLEDMatrix(int index){
+    HAL_GPIO_WritePin(GPIOA, GPIO_PIN_2, GPIO_PIN_SET);  // ENM0
+    HAL_GPIO_WritePin(GPIOA, GPIO_PIN_3, GPIO_PIN_SET);  // ENM1
+    HAL_GPIO_WritePin(GPIOA, GPIO_PIN_10, GPIO_PIN_SET); // ENM2
+    HAL_GPIO_WritePin(GPIOA, GPIO_PIN_11, GPIO_PIN_SET); // ENM3
+    HAL_GPIO_WritePin(GPIOA, GPIO_PIN_12, GPIO_PIN_SET); // ENM4
+    HAL_GPIO_WritePin(GPIOA, GPIO_PIN_13, GPIO_PIN_SET); // ENM5
+    HAL_GPIO_WritePin(GPIOA, GPIO_PIN_14, GPIO_PIN_SET); // ENM6
+    HAL_GPIO_WritePin(GPIOA, GPIO_PIN_15, GPIO_PIN_SET); // ENM7
+    uint8_t inverted = ~matrix_buffer[index];
+    GPIOB->ODR = (GPIOB->ODR & 0x00FF) | (inverted << 8);
+    switch(index){
+        case 0:
+            HAL_GPIO_WritePin(GPIOA, GPIO_PIN_2, GPIO_PIN_RESET); // Bật ENM0
+            break;
+        case 1:
+            HAL_GPIO_WritePin(GPIOA, GPIO_PIN_3, GPIO_PIN_RESET); // Bật ENM1
+            break;
+        case 2:
+            HAL_GPIO_WritePin(GPIOA, GPIO_PIN_10, GPIO_PIN_RESET); // Bật ENM2
+            break;
+        case 3:
+            HAL_GPIO_WritePin(GPIOA, GPIO_PIN_11, GPIO_PIN_RESET); // Bật ENM3
+            break;
+        case 4:
+            HAL_GPIO_WritePin(GPIOA, GPIO_PIN_12, GPIO_PIN_RESET); // Bật ENM4
+            break;
+        case 5:
+            HAL_GPIO_WritePin(GPIOA, GPIO_PIN_13, GPIO_PIN_RESET); // Bật ENM5
+            break;
+        case 6:
+            HAL_GPIO_WritePin(GPIOA, GPIO_PIN_14, GPIO_PIN_RESET); // Bật ENM6
+            break;
+        case 7:
+            HAL_GPIO_WritePin(GPIOA, GPIO_PIN_15, GPIO_PIN_RESET); // Bật ENM7
+            break;
+        default:
+            break;
     }
 }
 /* USER CODE END 0 */
@@ -195,6 +251,7 @@ int main(void)
   setTimer0(1000);
   setTimer1(500);
   setTimer2(250);
+  setTimer3(10);
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -225,6 +282,11 @@ int main(void)
 	        index_led = (index_led + 1) % MAX_LED;
 	        update7SEG(index_led);
 	        setTimer2(250);
+	    }
+	    if(timer3_flag == 1){
+	        index_led_matrix = (index_led_matrix + 1) % MAX_LED_MATRIX;
+	        updatedLEDMatrix(index_led_matrix);
+	        setTimer3(10);
 	    }
     /* USER CODE END WHILE */
 
