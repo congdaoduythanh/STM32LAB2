@@ -661,11 +661,11 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
  80004bc:	3301      	adds	r3, #1
  80004be:	4a1e      	ldr	r2, [pc, #120]	; (8000538 <HAL_TIM_PeriodElapsedCallback+0x9c>)
  80004c0:	6013      	str	r3, [r2, #0]
-        if(counter_7seg >= 50){
+        if(counter_7seg >= 25){
  80004c2:	4b1c      	ldr	r3, [pc, #112]	; (8000534 <HAL_TIM_PeriodElapsedCallback+0x98>)
  80004c4:	681b      	ldr	r3, [r3, #0]
- 80004c6:	2b31      	cmp	r3, #49	; 0x31
- 80004c8:	dd0e      	ble.n	80004e8 <HAL_TIM_PeriodElapsedCallback+0x4c>
+ 80004c6:	2b18      	cmp	r3, #24
+ 80004c8:	dd13      	ble.n	80004f2 <HAL_TIM_PeriodElapsedCallback+0x56>
             counter_7seg = 0;
  80004ca:	4b1a      	ldr	r3, [pc, #104]	; (8000534 <HAL_TIM_PeriodElapsedCallback+0x98>)
  80004cc:	2200      	movs	r2, #0
@@ -681,45 +681,45 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
  80004e2:	4253      	negpl	r3, r2
  80004e4:	4a15      	ldr	r2, [pc, #84]	; (800053c <HAL_TIM_PeriodElapsedCallback+0xa0>)
  80004e6:	6013      	str	r3, [r2, #0]
+            update7SEG(led_index);
+ 80004e8:	4b14      	ldr	r3, [pc, #80]	; (800053c <HAL_TIM_PeriodElapsedCallback+0xa0>)
+ 80004ea:	681b      	ldr	r3, [r3, #0]
+ 80004ec:	4618      	mov	r0, r3
+ 80004ee:	f7ff fe89 	bl	8000204 <update7SEG>
         }
         if(dot_counter >= 100){
- 80004e8:	4b13      	ldr	r3, [pc, #76]	; (8000538 <HAL_TIM_PeriodElapsedCallback+0x9c>)
- 80004ea:	681b      	ldr	r3, [r3, #0]
- 80004ec:	2b63      	cmp	r3, #99	; 0x63
- 80004ee:	dd18      	ble.n	8000522 <HAL_TIM_PeriodElapsedCallback+0x86>
+ 80004f2:	4b11      	ldr	r3, [pc, #68]	; (8000538 <HAL_TIM_PeriodElapsedCallback+0x9c>)
+ 80004f4:	681b      	ldr	r3, [r3, #0]
+ 80004f6:	2b63      	cmp	r3, #99	; 0x63
+ 80004f8:	dd18      	ble.n	800052c <HAL_TIM_PeriodElapsedCallback+0x90>
             dot_counter = 0;
- 80004f0:	4b11      	ldr	r3, [pc, #68]	; (8000538 <HAL_TIM_PeriodElapsedCallback+0x9c>)
- 80004f2:	2200      	movs	r2, #0
- 80004f4:	601a      	str	r2, [r3, #0]
+ 80004fa:	4b0f      	ldr	r3, [pc, #60]	; (8000538 <HAL_TIM_PeriodElapsedCallback+0x9c>)
+ 80004fc:	2200      	movs	r2, #0
+ 80004fe:	601a      	str	r2, [r3, #0]
             dot_state = !dot_state;
- 80004f6:	4b12      	ldr	r3, [pc, #72]	; (8000540 <HAL_TIM_PeriodElapsedCallback+0xa4>)
- 80004f8:	681b      	ldr	r3, [r3, #0]
- 80004fa:	2b00      	cmp	r3, #0
- 80004fc:	bf0c      	ite	eq
- 80004fe:	2301      	moveq	r3, #1
- 8000500:	2300      	movne	r3, #0
- 8000502:	b2db      	uxtb	r3, r3
- 8000504:	461a      	mov	r2, r3
- 8000506:	4b0e      	ldr	r3, [pc, #56]	; (8000540 <HAL_TIM_PeriodElapsedCallback+0xa4>)
- 8000508:	601a      	str	r2, [r3, #0]
+ 8000500:	4b0f      	ldr	r3, [pc, #60]	; (8000540 <HAL_TIM_PeriodElapsedCallback+0xa4>)
+ 8000502:	681b      	ldr	r3, [r3, #0]
+ 8000504:	2b00      	cmp	r3, #0
+ 8000506:	bf0c      	ite	eq
+ 8000508:	2301      	moveq	r3, #1
+ 800050a:	2300      	movne	r3, #0
+ 800050c:	b2db      	uxtb	r3, r3
+ 800050e:	461a      	mov	r2, r3
+ 8000510:	4b0b      	ldr	r3, [pc, #44]	; (8000540 <HAL_TIM_PeriodElapsedCallback+0xa4>)
+ 8000512:	601a      	str	r2, [r3, #0]
             HAL_GPIO_WritePin(GPIOA, GPIO_PIN_4, dot_state ? GPIO_PIN_SET : GPIO_PIN_RESET);
- 800050a:	4b0d      	ldr	r3, [pc, #52]	; (8000540 <HAL_TIM_PeriodElapsedCallback+0xa4>)
- 800050c:	681b      	ldr	r3, [r3, #0]
- 800050e:	2b00      	cmp	r3, #0
- 8000510:	bf14      	ite	ne
- 8000512:	2301      	movne	r3, #1
- 8000514:	2300      	moveq	r3, #0
- 8000516:	b2db      	uxtb	r3, r3
- 8000518:	461a      	mov	r2, r3
- 800051a:	2110      	movs	r1, #16
- 800051c:	4809      	ldr	r0, [pc, #36]	; (8000544 <HAL_TIM_PeriodElapsedCallback+0xa8>)
- 800051e:	f000 fbb7 	bl	8000c90 <HAL_GPIO_WritePin>
+ 8000514:	4b0a      	ldr	r3, [pc, #40]	; (8000540 <HAL_TIM_PeriodElapsedCallback+0xa4>)
+ 8000516:	681b      	ldr	r3, [r3, #0]
+ 8000518:	2b00      	cmp	r3, #0
+ 800051a:	bf14      	ite	ne
+ 800051c:	2301      	movne	r3, #1
+ 800051e:	2300      	moveq	r3, #0
+ 8000520:	b2db      	uxtb	r3, r3
+ 8000522:	461a      	mov	r2, r3
+ 8000524:	2110      	movs	r1, #16
+ 8000526:	4807      	ldr	r0, [pc, #28]	; (8000544 <HAL_TIM_PeriodElapsedCallback+0xa8>)
+ 8000528:	f000 fbb2 	bl	8000c90 <HAL_GPIO_WritePin>
         }
-        update7SEG(led_index);
- 8000522:	4b06      	ldr	r3, [pc, #24]	; (800053c <HAL_TIM_PeriodElapsedCallback+0xa0>)
- 8000524:	681b      	ldr	r3, [r3, #0]
- 8000526:	4618      	mov	r0, r3
- 8000528:	f7ff fe6c 	bl	8000204 <update7SEG>
     }
 }
  800052c:	bf00      	nop

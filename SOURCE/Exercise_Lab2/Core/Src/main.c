@@ -302,16 +302,16 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
     if(htim->Instance == TIM2){
         counter_7seg++;
         dot_counter++;
-        if(counter_7seg >= 50){
+        if(counter_7seg >= 25){
             counter_7seg = 0;
             led_index = (led_index + 1) % 4;
+            update7SEG(led_index);
         }
         if(dot_counter >= 100){
             dot_counter = 0;
             dot_state = !dot_state;
             HAL_GPIO_WritePin(GPIOA, GPIO_PIN_4, dot_state ? GPIO_PIN_SET : GPIO_PIN_RESET);
         }
-        update7SEG(led_index);
     }
 }
 
