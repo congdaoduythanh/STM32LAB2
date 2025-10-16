@@ -37,3 +37,10 @@ Finished building: Exercise_Lab2.hex
  
 Finished building: Exercise_Lab2.list
  
+16:29:24 **** Incremental Build of configuration Debug for project Exercise_Lab2 ****
+make -j12 all 
+arm-none-eabi-size   Exercise_Lab2.elf 
+   text	   data	    bss	    dec	    hex	filename
+   6676	     20	   1644	   8340	   2094	Exercise_Lab2.elf
+Finished building: default.size.stdout
+ 
