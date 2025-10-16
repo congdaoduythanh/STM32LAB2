@@ -88,6 +88,33 @@ int led_buffer[4] = {1, 2, 3, 0};
 
 int hour = 15, minute = 8, second = 50;
 
+int timer0_counter = 0;
+int timer0_flag = 0;
+int timer1_counter = 0;
+int timer1_flag = 0;
+int TIMER_CYCLE = 10;
+
+void setTimer0(int duration){
+    timer0_counter = duration / TIMER_CYCLE;
+    timer0_flag = 0;
+}
+
+void setTimer1(int duration){
+    timer1_counter = duration / TIMER_CYCLE;
+    timer1_flag = 0;
+}
+
+void timer_run(){
+    if(timer0_counter > 0){
+        timer0_counter--;
+        if(timer0_counter == 0) timer0_flag = 1;
+    }
+    if(timer1_counter > 0){
+        timer1_counter--;
+        if(timer1_counter == 0) timer1_flag = 1;
+    }
+}
+
 void updateClockBuffer(){
 	led_buffer[0] = hour / 10;
 	led_buffer[1] = hour % 10;
@@ -154,26 +181,34 @@ int main(void)
   MX_TIM2_Init();
   /* USER CODE BEGIN 2 */
   updateClockBuffer();
+  setTimer0(1000);
+  setTimer1(500);
   /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
   while (1)
   {
-	  second++;
-	  if (second >= 60){
-	   second = 0;
-	   minute++;
-	   }
-	   if(minute >= 60){
-	   minute = 0;
-	   hour++;
-	   }
-	   if(hour >=24){
-	   hour = 0;
-	   }
-	   updateClockBuffer();
-	   HAL_Delay(1000);
+	    if(timer0_flag == 1){
+	        second++;
+	        if (second >= 60){
+	            second = 0;
+	            minute++;
+	        }
+	        if(minute >= 60){
+	            minute = 0;
+	            hour++;
+	        }
+	        if(hour >=24){
+	            hour = 0;
+	        }
+	        updateClockBuffer();
+	        setTimer0(1000);
+	    }
+	    if(timer1_flag == 1){
+	        HAL_GPIO_TogglePin(GPIOA, GPIO_PIN_4);
+	        setTimer1(500);
+	    }
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
@@ -317,22 +352,15 @@ static void MX_GPIO_Init(void)
 /* USER CODE BEGIN 4 */
 static int led_index = 0;
 static int counter_7seg = 0;
-static int dot_state = 0;
-static int dot_counter = 0;
 void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 {
     if(htim->Instance == TIM2){
+    	timer_run();
         counter_7seg++;
-        dot_counter++;
         if(counter_7seg >= 25){
             counter_7seg = 0;
             led_index = (led_index + 1) % 4;
             update7SEG(led_index);
-        }
-        if(dot_counter >= 100){
-            dot_counter = 0;
-            dot_state = !dot_state;
-            HAL_GPIO_WritePin(GPIOA, GPIO_PIN_4, dot_state ? GPIO_PIN_SET : GPIO_PIN_RESET);
         }
     }
 }
