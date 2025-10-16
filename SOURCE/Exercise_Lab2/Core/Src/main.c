@@ -71,8 +71,6 @@ uint8_t segTable[10] = {
 	    0b0010000  // 9
 };
 
-
-
 void display7SEG(int num){
     uint8_t code = segTable[num];
     HAL_GPIO_WritePin(GPIOB, GPIO_PIN_0, (code & 0x01) ? GPIO_PIN_SET : GPIO_PIN_RESET);
@@ -84,7 +82,36 @@ void display7SEG(int num){
     HAL_GPIO_WritePin(GPIOB, GPIO_PIN_6, (code & 0x40) ? GPIO_PIN_SET : GPIO_PIN_RESET);
 }
 
+const int MAX_LED = 4;
+int index_led = 0;
+int led_buffer[4] = {1, 2, 3, 0};
 
+void update7SEG(int index){
+	HAL_GPIO_WritePin(GPIOA, GPIO_PIN_6, GPIO_PIN_SET);
+	HAL_GPIO_WritePin(GPIOA, GPIO_PIN_7, GPIO_PIN_SET);
+	HAL_GPIO_WritePin(GPIOA, GPIO_PIN_8, GPIO_PIN_SET);
+	HAL_GPIO_WritePin(GPIOA, GPIO_PIN_9, GPIO_PIN_SET);
+    switch(index){
+    case 0:
+        display7SEG(led_buffer[0]);
+        HAL_GPIO_WritePin(GPIOA, GPIO_PIN_6, GPIO_PIN_RESET); // Bật EN0
+        break;
+    case 1:
+        display7SEG(led_buffer[1]);
+        HAL_GPIO_WritePin(GPIOA, GPIO_PIN_7, GPIO_PIN_RESET); // Bật EN1
+        break;
+    case 2:
+        display7SEG(led_buffer[2]);
+        HAL_GPIO_WritePin(GPIOA, GPIO_PIN_8, GPIO_PIN_RESET); // Bật EN2
+        break;
+    case 3:
+        display7SEG(led_buffer[3]);
+        HAL_GPIO_WritePin(GPIOA, GPIO_PIN_9, GPIO_PIN_RESET); // Bật EN3
+        break;
+    default:
+        break;
+    }
+}
 
 /* USER CODE END 0 */
 
@@ -279,25 +306,12 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
             counter_7seg = 0;
             led_index = (led_index + 1) % 4;
         }
-        HAL_GPIO_WritePin(GPIOA, GPIO_PIN_6, GPIO_PIN_SET);
-        HAL_GPIO_WritePin(GPIOA, GPIO_PIN_7, GPIO_PIN_SET);
-        HAL_GPIO_WritePin(GPIOA, GPIO_PIN_8, GPIO_PIN_SET);
-        HAL_GPIO_WritePin(GPIOA, GPIO_PIN_9, GPIO_PIN_SET);
         if(dot_counter >= 100){
             dot_counter = 0;
             dot_state = !dot_state;
             HAL_GPIO_WritePin(GPIOA, GPIO_PIN_4, dot_state ? GPIO_PIN_SET : GPIO_PIN_RESET);
         }
-        HAL_GPIO_WritePin(GPIOA, GPIO_PIN_6, (led_index == 0) ? GPIO_PIN_RESET : GPIO_PIN_SET);
-        HAL_GPIO_WritePin(GPIOA, GPIO_PIN_7, (led_index == 1) ? GPIO_PIN_RESET : GPIO_PIN_SET);
-        HAL_GPIO_WritePin(GPIOA, GPIO_PIN_8, (led_index == 2) ? GPIO_PIN_RESET : GPIO_PIN_SET);
-        HAL_GPIO_WritePin(GPIOA, GPIO_PIN_9, (led_index == 3) ? GPIO_PIN_RESET : GPIO_PIN_SET);
-        switch(led_index){
-            case 0: display7SEG(1); break;
-            case 1: display7SEG(2); break;
-            case 2: display7SEG(3); break;
-            case 3: display7SEG(0); break;
-        }
+        update7SEG(led_index);
     }
 }
 
