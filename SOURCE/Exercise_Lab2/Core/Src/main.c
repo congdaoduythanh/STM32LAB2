@@ -90,7 +90,18 @@ int hour = 15, minute = 8, second = 50;
 
 const int MAX_LED_MATRIX = 8;
 int index_led_matrix = 0;
+
+const int ANIMATION_BUFFER_SIZE = 16;
+uint8_t animation_buffer[16] = {
+    0x00, 0x18, 0x24, 0x24, 0x3C, 0x24, 0x24, 0x00,  // Character "A"
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00   // Khoảng trống
+};
+
 uint8_t matrix_buffer[8] = {0x00, 0x18, 0x24, 0x24, 0x3C, 0x24, 0x24, 0x00};
+
+int animation_start_index = 0;
+
+int animation_counter = 0;
 
 int timer0_counter = 0;
 int timer0_flag = 0;
@@ -100,6 +111,8 @@ int timer2_counter = 0;
 int timer2_flag = 0;
 int timer3_counter = 0;
 int timer3_flag = 0;
+int timer4_counter = 0;
+int timer4_flag = 0;
 int TIMER_CYCLE = 10;
 
 void setTimer0(int duration){
@@ -122,6 +135,11 @@ void setTimer3(int duration){
     timer3_flag = 0;
 }
 
+void setTimer4(int duration){
+    timer4_counter = duration / TIMER_CYCLE;
+    timer4_flag = 0;
+}
+
 void timer_run(){
     if(timer0_counter > 0){
         timer0_counter--;
@@ -138,6 +156,10 @@ void timer_run(){
     if(timer3_counter > 0){
         timer3_counter--;
         if(timer3_counter == 0) timer3_flag = 1;
+    }
+    if(timer4_counter > 0){
+        timer4_counter--;
+        if(timer4_counter == 0) timer4_flag = 1;
     }
 }
 
@@ -173,6 +195,32 @@ void update7SEG(int index){
     default:
         break;
     }
+}
+
+void updateMatrixFromAnimation(){
+    matrix_buffer[0] = animation_buffer[(animation_start_index + 0) % ANIMATION_BUFFER_SIZE];
+    matrix_buffer[1] = animation_buffer[(animation_start_index + 1) % ANIMATION_BUFFER_SIZE];
+    matrix_buffer[2] = animation_buffer[(animation_start_index + 2) % ANIMATION_BUFFER_SIZE];
+    matrix_buffer[3] = animation_buffer[(animation_start_index + 3) % ANIMATION_BUFFER_SIZE];
+    matrix_buffer[4] = animation_buffer[(animation_start_index + 4) % ANIMATION_BUFFER_SIZE];
+    matrix_buffer[5] = animation_buffer[(animation_start_index + 5) % ANIMATION_BUFFER_SIZE];
+    matrix_buffer[6] = animation_buffer[(animation_start_index + 6) % ANIMATION_BUFFER_SIZE];
+    matrix_buffer[7] = animation_buffer[(animation_start_index + 7) % ANIMATION_BUFFER_SIZE];
+}
+
+void shiftAnimation(){
+    animation_start_index = (animation_start_index + 1) % ANIMATION_BUFFER_SIZE;
+}
+
+void resetMatrixToA(){
+    matrix_buffer[0] = 0x00;
+    matrix_buffer[1] = 0x18;
+    matrix_buffer[2] = 0x24;
+    matrix_buffer[3] = 0x24;
+    matrix_buffer[4] = 0x3C;
+    matrix_buffer[5] = 0x24;
+    matrix_buffer[6] = 0x24;
+    matrix_buffer[7] = 0x00;
 }
 
 void updatedLEDMatrix(int index){
@@ -252,6 +300,7 @@ int main(void)
   setTimer1(500);
   setTimer2(250);
   setTimer3(10);
+  setTimer4(300);
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -287,6 +336,11 @@ int main(void)
 	        index_led_matrix = (index_led_matrix + 1) % MAX_LED_MATRIX;
 	        updatedLEDMatrix(index_led_matrix);
 	        setTimer3(10);
+	    }
+	    if(timer4_flag == 1){
+	        shiftAnimation();
+	        updateMatrixFromAnimation();
+	        setTimer4(300);
 	    }
     /* USER CODE END WHILE */
 
